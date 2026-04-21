@@ -1,0 +1,36 @@
+{
+  "rooms": [
+    {
+      "x": 226,
+      "y": 114,
+      "w": 419,
+      "h": 566,
+      "name": "ooo"
+    },
+    {
+      "name": "Room"
+    }
+  ],
+  "router_pos": {
+    "x": 447,
+    "y": 394
+  },
+  "booster_pos": {
+    "x": 321,
+    "y": 57
+  },
+  "device_positions": {
+    "68:b6:91:b6:c1:ac": {
+      "x": 60,
+      "y": 165
+    },
+    "90:f8:2e:72:79:11": {
+      "x": 616,
+      "y": 65
+    }
+  },
+  "background_image": null,
+  "grid_size": 20,
+  "width": 800,
+  "height": 600
+}

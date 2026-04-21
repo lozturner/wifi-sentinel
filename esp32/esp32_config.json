@@ -1,0 +1,9 @@
+{
+    "wifi_ssid": "SKYXXXXX",
+    "wifi_password": "",
+    "router_ip": "192.168.0.1",
+    "serial_baud": 921600,
+    "csi_send_interval_ms": 100,
+    "channel": 1,
+    "notes": "Update wifi_ssid and wifi_password with your Sky Hub network credentials. The router_ip should match your Sky Hub. Channel is auto-detected if set to 0."
+}

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiFi Sentinel</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" defer></script>
+</head>
+<body>
+    <!-- Top Bar -->
+    <header id="topbar">
+        <div class="topbar-left">
+            <h1>WiFi Sentinel</h1>
+            <span id="scan-status" class="status-badge">Connecting...</span>
+        </div>
+        <div class="topbar-right">
+            <span id="device-count" class="stat">Devices: --</span>
+            <span id="online-count" class="stat">Online: --</span>
+            <span id="scan-number" class="stat">Scan: --</span>
+            <button id="btn-scan" class="btn btn-primary" onclick="triggerScan()">Scan Now</button>
+            <button id="btn-settings" class="btn" onclick="toggleSettings()">Settings</button>
+        </div>
+    </header>
+
+    <!-- Scan Progress Bar -->
+    <div id="scan-progress" class="hidden"><div class="scan-bar"></div></div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Settings</h2>
+            <div class="form-group">
+                <label>Sky Hub Admin Password</label>
+                <input type="password" id="admin-password" placeholder="Enter password for RSSI data">
+                <button class="btn btn-primary" onclick="savePassword()">Save</button>
+                <span id="password-status"></span>
+            </div>
+            <div class="form-group">
+                <label>Scan Interval (seconds)</label>
+                <input type="number" id="scan-interval" min="3" max="60" value="5">
+                <button class="btn" onclick="saveScanInterval()">Save</button>
+            </div>
+            <h3>People</h3>
+            <div id="people-list"></div>
+            <div class="form-group form-inline">
+                <input type="text" id="new-person-name" placeholder="Name">
+                <button class="btn" onclick="addPerson()">Add Person</button>
+            </div>
+            <h3>Saved WiFi Networks</h3>
+            <div id="wifi-profiles-list"><span style="color:#94a3b8;font-size:12px">Click below to load saved WiFi profiles.</span></div>
+            <button class="btn" onclick="loadWifiProfiles()">Load WiFi Profiles</button>
+            <br><br>
+            <button class="btn" onclick="toggleSettings()">Close</button>
+        </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div id="main">
+        <!-- Left: Device List -->
+        <aside id="device-panel">
+            <h2>Devices</h2>
+            <div id="device-filters">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="online">Online</button>
+                <button class="filter-btn" data-filter="wireless">WiFi</button>
+                <button class="filter-btn" data-filter="cabled">Wired</button>
+            </div>
+            <div id="device-list"></div>
+        </aside>
+
+        <!-- Center: Views -->
+        <main id="center-panel">
+            <div id="view-tabs">
+                <button class="view-tab active" data-view="floorplan" onclick="switchView('floorplan')">Floor Plan</button>
+                <button class="view-tab" data-view="table" onclick="switchView('table')">Table</button>
+                <button class="view-tab" data-view="topology3d" onclick="switchView('topology3d')">3D</button>
+                <button class="view-tab" data-view="arena" onclick="switchView('arena')">Arena</button>
+                <button class="view-tab" data-view="latent" onclick="switchView('latent')">Latent Space</button>
+                <button class="view-tab" data-view="hilbert" onclick="switchView('hilbert')">Hilbert Space</button>
+                <button class="view-tab" data-view="wireshark" onclick="switchView('wireshark')">Wireshark</button>
+                <button class="view-tab" data-view="sensing" onclick="switchView('sensing')">Sensing</button>
+            </div>
+
+            <!-- Floor Plan Toolbar (only visible in floorplan view) -->
+            <div id="floor-plan-toolbar">
+                <button class="btn active" id="btn-view" onclick="setMode('view')">View</button>
+                <button class="btn" id="btn-draw" onclick="setMode('draw')">Draw Room</button>
+                <button class="btn" id="btn-place" onclick="setMode('place')">Place Device</button>
+                <button class="btn" id="btn-router" onclick="setMode('router')">Place Router</button>
+                <button class="btn" id="btn-booster" onclick="setMode('booster')">Place Booster</button>
+                <label class="btn" id="btn-upload">
+                    Upload Plan
+                    <input type="file" accept="image/*" onchange="uploadFloorPlan(event)" hidden>
+                </label>
+                <button class="btn btn-danger" onclick="clearFloorPlan()">Clear</button>
+                <span id="mode-indicator" class="hidden"></span>
+            </div>
+
+            <!-- View Containers -->
+            <div id="view-container">
+                <div id="view-floorplan" class="view-content active">
+                    <canvas id="floor-canvas"></canvas>
+                    <div id="room-label-input" class="hidden">
+                        <input type="text" id="room-name" placeholder="Room name">
+                        <button class="btn" onclick="confirmRoom()">OK</button>
+                        <button class="btn" onclick="cancelRoom()">Cancel</button>
+                    </div>
+                </div>
+                <div id="view-table" class="view-content hidden"></div>
+                <div id="view-topology3d" class="view-content hidden"></div>
+                <div id="view-arena" class="view-content hidden"></div>
+                <div id="view-latent" class="view-content hidden"></div>
+                <div id="view-hilbert" class="view-content hidden"></div>
+                <div id="view-wireshark" class="view-content hidden"></div>
+                <div id="view-sensing" class="view-content hidden"></div>
+            </div>
+        </main>
+
+        <!-- Right: Presence & Timeline -->
+        <aside id="presence-panel">
+            <h2>Presence</h2>
+            <div id="presence-list"></div>
+            <h2>Activity Log</h2>
+            <div id="event-log"></div>
+        </aside>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
